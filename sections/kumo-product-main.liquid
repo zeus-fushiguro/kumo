@@ -19,6 +19,23 @@
 
 <section class="kumo-product kumo-section kumo-product--gallery-{{ gallery_position }} kumo-product--gap-{{ layout_gap }}" style="--section-padding-top: {{ padding_top }}px; --section-padding-bottom: {{ padding_bottom }}px;">
   <div class="kumo-container">
+
+    {%- comment -%} Breadcrumb / Back navigation {%- endcomment -%}
+    <nav class="kumo-product__breadcrumb" aria-label="Fil d'Ariane">
+      <a href="{{ routes.root_url }}" class="kumo-product__breadcrumb-link">Accueil</a>
+      <span class="kumo-product__breadcrumb-sep" aria-hidden="true">›</span>
+      {%- if product.collections.first != blank -%}
+        <a href="{{ product.collections.first.url }}" class="kumo-product__breadcrumb-link">
+          {{ product.collections.first.title }}
+        </a>
+        <span class="kumo-product__breadcrumb-sep" aria-hidden="true">›</span>
+      {%- else -%}
+        <a href="{{ routes.collections_url }}" class="kumo-product__breadcrumb-link">Collections</a>
+        <span class="kumo-product__breadcrumb-sep" aria-hidden="true">›</span>
+      {%- endif -%}
+      <span class="kumo-product__breadcrumb-current" aria-current="page">{{ product.title }}</span>
+    </nav>
+
     <div class="kumo-product__grid">
 
       {%- comment -%} Gallery - Left Side {%- endcomment -%}
@@ -295,6 +312,41 @@
   .kumo-product {
     padding-top: var(--section-padding-top, 80px);
     padding-bottom: var(--section-padding-bottom, 40px);
+  }
+
+  /* Breadcrumb */
+  .kumo-product__breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--kumo-muted-foreground);
+  }
+
+  .kumo-product__breadcrumb-link {
+    color: var(--kumo-muted-foreground);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .kumo-product__breadcrumb-link:hover {
+    color: var(--kumo-primary);
+  }
+
+  .kumo-product__breadcrumb-sep {
+    color: var(--kumo-border);
+    user-select: none;
+  }
+
+  .kumo-product__breadcrumb-current {
+    color: var(--kumo-foreground);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 18rem;
   }
 
   .kumo-product__grid {

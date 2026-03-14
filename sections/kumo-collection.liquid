@@ -1,7 +1,11 @@
 {% comment %}
   KUMO Collection Section
-  Product grid with KUMO styling
+  Product grid with KUMO styling + filter tabs
 {% endcomment %}
+
+{%- liquid
+  assign active_view = request.param_list['view'] | default: 'featured'
+-%}
 
 <section class="kumo-section kumo-collection">
   <div class="kumo-container">
@@ -26,20 +30,44 @@
           {{ collection.description }}
         </div>
       {%- endif -%}
+    </div>
 
-      <p class="kumo-collection__count kumo-text-sm kumo-text-muted">
-        {{ collection.products_count }} produit{% if collection.products_count > 1 %}s{% endif %}
-      </p>
+    {%- comment -%} Filter Tabs {%- endcomment -%}
+    <div class="kumo-collection__tabs kumo-reveal">
+      <a href="?view=featured" class="kumo-collection__tab {% if active_view == 'featured' %}is-active{% endif %}">
+        Produits vedettes
+      </a>
+      <a href="?view=bundles" class="kumo-collection__tab {% if active_view == 'bundles' %}is-active{% endif %}">
+        Collections &amp; Bundles
+      </a>
+      <a href="?view=all" class="kumo-collection__tab {% if active_view == 'all' %}is-active{% endif %}">
+        Tous les produits
+      </a>
     </div>
 
     {%- comment -%} Products Grid {%- endcomment -%}
-    {%- paginate collection.products by section.settings.products_per_page -%}
+    {%- liquid
+      if active_view == 'bundles'
+        assign filter_collection_handle = section.settings.bundles_collection | default: 'bundles'
+        assign display_products = collections[filter_collection_handle].products
+      elsif active_view == 'all'
+        assign display_products = collections.all.products
+      else
+        assign featured_handle = section.settings.featured_collection | default: collection.handle
+        assign display_products = collections[featured_handle].products
+        if display_products.size == 0
+          assign display_products = collection.products
+        endif
+      endif
+    -%}
+
+    {%- paginate display_products by section.settings.products_per_page -%}
       <div class="kumo-collection__grid">
-        {%- for product in collection.products -%}
+        {%- for product in display_products -%}
           {% render 'kumo-product-card', product: product, delay_index: forloop.index0 | modulo: 4 %}
         {%- else -%}
           <p class="kumo-text-center kumo-text-muted" style="grid-column: 1 / -1; padding: 3rem;">
-            Aucun produit dans cette collection.
+            Aucun produit dans cette sélection.
           </p>
         {%- endfor -%}
       </div>
@@ -126,6 +154,42 @@
 
   .kumo-collection__count {
     margin: 0;
+  }
+
+  /* Filter Tabs */
+  .kumo-collection__tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .kumo-collection__tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.25rem;
+    font-family: var(--kumo-font-family);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--kumo-muted-foreground);
+    background-color: var(--kumo-secondary);
+    border-radius: var(--kumo-radius-full);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .kumo-collection__tab:hover {
+    background-color: var(--kumo-accent);
+    color: var(--kumo-foreground);
+  }
+
+  .kumo-collection__tab.is-active {
+    background-color: var(--kumo-primary);
+    color: var(--kumo-primary-foreground);
+    box-shadow: var(--kumo-shadow-soft);
   }
 
   .kumo-collection__grid {
@@ -218,6 +282,18 @@
       "step": 4,
       "label": "Produits par page",
       "default": 12
+    },
+    {
+      "type": "collection",
+      "id": "featured_collection",
+      "label": "Collection « Produits vedettes »",
+      "info": "Affichée par défaut dans l'onglet « Produits vedettes »"
+    },
+    {
+      "type": "collection",
+      "id": "bundles_collection",
+      "label": "Collection « Bundles »",
+      "info": "Affichée dans l'onglet « Collections & Bundles »"
     }
   ],
   "presets": [
